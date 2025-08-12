@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "pyflowkit"
 description = "A CLI-first data/AI workflow builder for chaining pipeline steps"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
 authors = [
     {name = "PyFlowKit Contributors", email = "pyflowkit@example.com"}
 ]
@@ -80,7 +80,7 @@ chroma_upsert = "pyflowkit.steps.chroma_upsert:ChromaUpsertStep"
 gradio_serve = "pyflowkit.steps.gradio_serve:GradioServeStep"
 
 [tool.setuptools]
-packages = ["pyflowkit"]
+packages = ["pyflowkit", "pyflowkit.engine", "pyflowkit.steps", "pyflowkit.templates", "pyflowkit.ui"]
 
 [tool.setuptools.package-data]
 pyflowkit = ["templates/**/*", "py.typed"]

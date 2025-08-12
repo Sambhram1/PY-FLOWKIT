@@ -1,6 +1,7 @@
 """Project templates for PyFlowKit."""
 
 import shutil
+import toml
 from pathlib import Path
 from typing import Dict, Any
 
@@ -55,34 +56,45 @@ def create_project(name: str, template: str, path: Path) -> None:
 
 def _create_basic_template(name: str, path: Path) -> None:
     """Create basic data processing template."""
-    pipeline_config = f'''[pipeline]
-name = "{name}"
-description = "Basic data processing pipeline"
-version = "1.0.0"
-
-[[steps]]
-id = "load_data"
-type = "csv"
-config = {{ file = "data/input.csv", columns = ["text"] }}
-
-[[steps]]
-id = "process_data"
-type = "api_fetch"
-depends_on = ["load_data"]
-config = {{ 
-    url = "https://api.example.com/process",
-    method = "POST",
-    response_format = "json"
-}}
-
-[[steps]]
-id = "save_results"
-type = "csv"
-depends_on = ["process_data"]
-config = {{ output_file = "data/output.csv" }}
-'''
+    pipeline_config = {
+        "pipeline": {
+            "name": name,
+            "description": "Basic data processing pipeline",
+            "version": "1.0.0"
+        },
+        "steps": [
+            {
+                "id": "load_data",
+                "type": "csv",
+                "config": {
+                    "file": "data/input.csv",
+                    "columns": ["text"]
+                }
+            },
+            {
+                "id": "process_data",
+                "type": "api_fetch",
+                "depends_on": ["load_data"],
+                "config": {
+                    "url": "https://api.example.com/process",
+                    "method": "POST",
+                    "response_format": "json"
+                }
+            },
+            {
+                "id": "save_results",
+                "type": "csv",
+                "depends_on": ["process_data"],
+                "config": {
+                    "output_file": "data/output.csv"
+                }
+            }
+        ]
+    }
     
-    (path / "pipeline.toml").write_text(pipeline_config)
+    # Write pipeline.toml using proper TOML serialization
+    with open(path / "pipeline.toml", "w") as f:
+        toml.dump(pipeline_config, f)
     
     # Create sample data
     sample_data = '''text
@@ -130,55 +142,62 @@ Edit `pipeline.toml` to customize the pipeline configuration.
 
 def _create_rag_template(name: str, path: Path) -> None:
     """Create RAG (Retrieval-Augmented Generation) template."""
-    pipeline_config = f'''[pipeline]
-name = "{name}"
-description = "Retrieval-Augmented Generation (RAG) pipeline"
-version = "1.0.0"
-
-[[steps]]
-id = "load_documents"
-type = "csv"
-config = {{ 
-    file = "data/documents.csv", 
-    columns = ["title", "content", "source"] 
-}}
-
-[[steps]]
-id = "generate_embeddings"
-type = "openai_prompt"
-depends_on = ["load_documents"]
-config = {{ 
-    model = "text-embedding-ada-002",
-    input_column = "content",
-    output_column = "embedding"
-}}
-
-[[steps]]
-id = "store_vectors"
-type = "chroma_upsert"
-depends_on = ["generate_embeddings"]
-config = {{ 
-    collection_name = "documents",
-    persist_directory = "./chroma_db",
-    text_column = "content",
-    embedding_column = "embedding",
-    metadata_columns = ["title", "source"]
-}}
-
-[[steps]]
-id = "serve_chat"
-type = "gradio_serve"
-depends_on = ["store_vectors"]
-config = {{ 
-    interface_type = "chat",
-    port = 7860,
-    title = "RAG Chat Assistant",
-    description = "Chat with your documents using RAG",
-    system_message = "You are a helpful assistant that answers questions based on the provided documents."
-}}
-'''
+    # Create pipeline configuration as a dictionary and use toml.dump
+    pipeline_config = {
+        "pipeline": {
+            "name": name,
+            "description": "Retrieval-Augmented Generation (RAG) pipeline",
+            "version": "1.0.0"
+        },
+        "steps": [
+            {
+                "id": "load_documents",
+                "type": "csv",
+                "config": {
+                    "file": "data/documents.csv",
+                    "columns": ["title", "content", "source"]
+                }
+            },
+            {
+                "id": "generate_embeddings",
+                "type": "openai_prompt",
+                "depends_on": ["load_documents"],
+                "config": {
+                    "model": "text-embedding-ada-002",
+                    "input_column": "content",
+                    "output_column": "embedding"
+                }
+            },
+            {
+                "id": "store_vectors",
+                "type": "chroma_upsert",
+                "depends_on": ["generate_embeddings"],
+                "config": {
+                    "collection_name": "documents",
+                    "persist_directory": "./chroma_db",
+                    "text_column": "content",
+                    "embedding_column": "embedding",
+                    "metadata_columns": ["title", "source"]
+                }
+            },
+            {
+                "id": "serve_chat",
+                "type": "gradio_serve",
+                "depends_on": ["store_vectors"],
+                "config": {
+                    "interface_type": "chat",
+                    "port": 7860,
+                    "title": "RAG Chat Assistant",
+                    "description": "Chat with your documents using RAG",
+                    "system_message": "You are a helpful assistant that answers questions based on the provided documents."
+                }
+            }
+        ]
+    }
     
-    (path / "pipeline.toml").write_text(pipeline_config)
+    # Write pipeline.toml using proper TOML serialization
+    with open(path / "pipeline.toml", "w") as f:
+        toml.dump(pipeline_config, f)
     
     # Create sample documents
     sample_docs = '''title,content,source
@@ -247,57 +266,65 @@ This pipeline creates a RAG system that:
 
 def _create_ml_template(name: str, path: Path) -> None:
     """Create machine learning training template."""
-    pipeline_config = f'''[pipeline]
-name = "{name}"
-description = "Machine learning training pipeline"
-version = "1.0.0"
-
-[[steps]]
-id = "load_training_data"
-type = "csv"
-config = {{ 
-    file = "data/train.csv",
-    columns = ["feature1", "feature2", "feature3", "target"]
-}}
-
-[[steps]]
-id = "preprocess_data"
-type = "api_fetch"
-depends_on = ["load_training_data"]
-config = {{ 
-    url = "http://localhost:8080/preprocess",
-    method = "POST",
-    response_format = "json"
-}}
-
-[[steps]]
-id = "train_model"
-type = "api_fetch"
-depends_on = ["preprocess_data"]
-config = {{ 
-    url = "http://localhost:8080/train",
-    method = "POST",
-    response_format = "json"
-}}
-
-[[steps]]
-id = "evaluate_model"
-type = "api_fetch"
-depends_on = ["train_model"]
-config = {{ 
-    url = "http://localhost:8080/evaluate",
-    method = "POST",
-    response_format = "json"
-}}
-
-[[steps]]
-id = "save_results"
-type = "csv"
-depends_on = ["evaluate_model"]
-config = {{ output_file = "data/results.csv" }}
-'''
+    pipeline_config = {
+        "pipeline": {
+            "name": name,
+            "description": "Machine learning training pipeline",
+            "version": "1.0.0"
+        },
+        "steps": [
+            {
+                "id": "load_training_data",
+                "type": "csv",
+                "config": {
+                    "file": "data/train.csv",
+                    "columns": ["feature1", "feature2", "feature3", "target"]
+                }
+            },
+            {
+                "id": "preprocess_data",
+                "type": "api_fetch",
+                "depends_on": ["load_training_data"],
+                "config": {
+                    "url": "http://localhost:8080/preprocess",
+                    "method": "POST",
+                    "response_format": "json"
+                }
+            },
+            {
+                "id": "train_model",
+                "type": "api_fetch",
+                "depends_on": ["preprocess_data"],
+                "config": {
+                    "url": "http://localhost:8080/train",
+                    "method": "POST",
+                    "response_format": "json"
+                }
+            },
+            {
+                "id": "evaluate_model",
+                "type": "api_fetch",
+                "depends_on": ["train_model"],
+                "config": {
+                    "url": "http://localhost:8080/evaluate",
+                    "method": "POST",
+                    "response_format": "json"
+                }
+            },
+            {
+                "id": "save_results",
+                "type": "csv",
+                "depends_on": ["evaluate_model"],
+                "config": {
+                    "output_file": "data/results.csv"
+                }
+            }
+        ]
+    }
     
-    (path / "pipeline.toml").write_text(pipeline_config)
+    # Write pipeline.toml using proper TOML serialization
+    with open(path / "pipeline.toml", "w") as f:
+        toml.dump(pipeline_config, f)
     
     # Create sample training data
     sample_data = '''feature1,feature2,feature3,target

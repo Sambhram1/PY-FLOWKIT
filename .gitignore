@@ -169,10 +169,35 @@ chroma_db/
 *.db
 *.duckdb
 
-# Project files
+# Demo/test projects (exclude from repository)
+demo/
+basic-demo/
+ml-demo/
+final-test/
+test-*/
+*-demo/
+
+# PyFlowKit project artifacts
 pipeline.toml
 data/
 output/
+
+# AI/ML specific files
+*.pkl
+*.pickle
+*.joblib
+*.model
+*.bin
+*.safetensors
+
+# Local environment files
+.env.local
+config.local.toml
+secrets.toml
+
+# API keys and sensitive data
+openai_api_key.txt
+api_keys.json
 
 # Security reports
 bandit-report.json
@@ -181,3 +206,6 @@ safety-report.json
 # Temporary files
 .DS_Store
 Thumbs.db
+*.tmp
+*.temp
+*.bak

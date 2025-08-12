@@ -1,231 +1,241 @@
-# PyFlowKit
+# 🚀 PyFlowKit
+
+**Build AI workflows in 3 commands**: Create → Configure → Run. Chain data processing, LLM calls, and vector databases using simple TOML files.
+
+```bash
+pip install pyflowkit                    # Install
+pyflow new my-rag --template rag        # Create RAG pipeline  
+pyflow run                               # Execute workflow
+```
 
 [![PyPI version](https://badge.fury.io/py/pyflowkit.svg)](https://badge.fury.io/py/pyflowkit)
 [![Tests](https://github.com/pyflowkit/pyflowkit/workflows/Tests/badge.svg)](https://github.com/pyflowkit/pyflowkit/actions?workflow=Tests)
-[![Coverage](https://codecov.io/gh/pyflowkit/pyflowkit/branch/main/graph/badge.svg)](https://codecov.io/gh/pyflowkit/pyflowkit)
-[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-A CLI-first data/AI workflow builder that lets you chain pipeline steps like "load → embed → store → serve" in a single TOML file and run with one command.
+![PyFlowKit Demo](https://via.placeholder.com/800x400/2563eb/ffffff?text=PyFlowKit+Demo+%E2%80%A2+Creating+RAG+Pipeline+in+30s)
 
-## 🎬 Demo
+## ✨ What PyFlowKit Does
 
-[![asciicast](https://asciinema.org/a/placeholder.svg)](https://asciinema.org/a/placeholder)
+🔗 **Chain AI workflows** - Connect data loading → embeddings → vector DB → chat UI in minutes  
+⚡ **Smart execution** - Automatic dependency resolution, parallel processing, and intelligent caching  
+🎯 **Zero boilerplate** - Pre-built templates for RAG, ML pipelines, and data processing
 
-## ✨ Features
+## 🎬 See It In Action
 
-- **CLI-first**: Design and run pipelines from the command line
-- **TOML Configuration**: Define workflows in simple, readable TOML files
-- **DAG Engine**: Directed Acyclic Graph execution with dependency resolution
-- **Pluggable Steps**: Extensible step system via entry points
-- **Smart Caching**: DuckDB-powered caching with content-based invalidation
-- **Rich UI**: Terminal-based DAG visualization with Textual
-- **Type Safety**: Fully typed with mypy support
-- **Built-in Steps**: CSV, API fetch, OpenAI prompts, Chroma vector store, Gradio serving
+Create a complete RAG (Retrieval-Augmented Generation) system:
+
+```bash
+# Create RAG project with documents → embeddings → chat interface  
+pyflow new my-assistant --template rag
+cd my-assistant
+
+# Run the entire pipeline: CSV → OpenAI → Chroma → Gradio
+pyflow run
+
+# 🎉 Chat interface available at http://localhost:7860
+```
+
+View your workflow as a beautiful DAG:
+
+```bash
+pyflow viz
+```
+
+```
+🌳 DAG Structure:
+├─ load_documents (csv)
+  ├─ generate_embeddings (openai) ← depends on: load_documents  
+  ├─ store_vectors (chroma) ← depends on: generate_embeddings
+  ├─ serve_chat (gradio) ← depends on: store_vectors
+```
 
 ## 🚀 Quick Start
 
+### 1. Install
+
 ```bash
-# Install PyFlowKit
 pip install pyflowkit
+```
 
-# Create a new RAG pipeline project
-pyflow new demo --template rag
+### 2. Create Your First Pipeline
 
-# Navigate to project and run
+```bash
+# Choose from ready-made templates
+pyflow new demo --template rag      # RAG system
+pyflow new demo --template ml       # ML training  
+pyflow new demo --template basic    # Data processing
+```
+
+### 3. Run & Monitor
+
+```bash
 cd demo
-pyflow run
-
-# View the DAG
-pyflow viz
+pyflow run          # Execute pipeline
+pyflow status       # Check progress  
+pyflow viz          # Visualize DAG
+pyflow clean --cache # Clear cache
 ```
 
-## 📦 Installation
+## � Templates & Examples
 
-### Basic Installation
+### RAG Pipeline (`--template rag`)
+Creates a complete retrieval-augmented generation system:
+- 📄 Load documents from CSV
+- 🧠 Generate embeddings with OpenAI  
+- 🗄️ Store in Chroma vector database
+- 💬 Serve chat interface with Gradio
 
-```bash
-pip install pyflowkit
-```
+### ML Pipeline (`--template ml`)  
+Machine learning training workflow:
+- 📊 Load training data
+- 🔧 Preprocess features
+- 🤖 Train model via API
+- � Evaluate & save results
 
-### With Optional Dependencies
+### Basic Pipeline (`--template basic`)
+Simple data processing:
+- 📥 Load CSV data
+- 🌐 Process via API calls
+- 💾 Save results
 
-```bash
-# For TUI visualization
-pip install pyflowkit[viz]
+## � Configuration
 
-# For Gradio serving
-pip install pyflowkit[serve]
-
-# Everything
-pip install pyflowkit[all]
-```
-
-## 🛠 Usage
-
-### Creating a New Project
-
-```bash
-pyflow new my-pipeline --template basic
-```
-
-Available templates:
-- `basic`: Simple data processing pipeline
-- `rag`: Retrieval-Augmented Generation workflow
-- `ml`: Machine learning training pipeline
-
-### Adding Steps
-
-```bash
-# Add steps interactively
-pyflow add step --type csv
-pyflow add step --type openai_prompt
-pyflow add step --type chroma_upsert
-```
-
-### Running Pipelines
-
-```bash
-# Run once
-pyflow run
-
-# Run with file watching
-pyflow run --watch
-```
-
-### Visualizing DAGs
-
-```bash
-# Open TUI DAG viewer
-pyflow viz
-```
-
-## 📁 Project Structure
-
-```
-my-pipeline/
-├── pipeline.toml          # Pipeline configuration
-├── data/                  # Input/output data
-├── cache/                 # DuckDB cache files
-└── logs/                  # Execution logs
-```
-
-## 📋 Pipeline Configuration
-
-Example `pipeline.toml`:
+Define workflows in simple TOML files:
 
 ```toml
 [pipeline]
-name = "rag-demo"
-description = "RAG pipeline with OpenAI and Chroma"
+name = "my-rag-system"
+description = "RAG with OpenAI and Chroma"
 
 [[steps]]
-id = "load_docs"
+id = "load_docs" 
 type = "csv"
-config = { file = "data/documents.csv", columns = ["text"] }
+config = { file = "data/docs.csv", columns = ["title", "content"] }
 
 [[steps]]
 id = "embed_docs"
-type = "openai_prompt"
+type = "openai_prompt" 
 depends_on = ["load_docs"]
-config = { model = "text-embedding-ada-002", input_column = "text" }
+config = { model = "text-embedding-ada-002", input_column = "content" }
 
 [[steps]]
 id = "store_vectors"
 type = "chroma_upsert"
-depends_on = ["embed_docs"]
-config = { collection = "documents", persist_directory = "./chroma_db" }
+depends_on = ["embed_docs"] 
+config = { collection = "docs", persist_directory = "./chroma_db" }
 
-[[steps]]
-id = "serve_api"
+[[steps]]  
+id = "serve_chat"
 type = "gradio_serve"
 depends_on = ["store_vectors"]
 config = { interface = "chat", port = 7860 }
 ```
 
-## 🔌 Built-in Steps
+## 🧩 Built-in Steps
 
-| Step Type | Description | Config Options |
-|-----------|-------------|----------------|
-| `csv` | Load/save CSV files | `file`, `columns`, `output_file` |
-| `api_fetch` | HTTP API requests | `url`, `method`, `headers`, `params` |
-| `openai_prompt` | OpenAI API calls | `model`, `prompt`, `temperature` |
-| `chroma_upsert` | Chroma vector store | `collection`, `persist_directory` |
-| `gradio_serve` | Gradio web interface | `interface`, `port`, `share` |
+| Step | Description | Use Case |
+|------|-------------|----------|
+| `csv` | Load/save CSV files | Data ingestion & export |
+| `api_fetch` | HTTP requests | External API integration |
+| `openai_prompt` | OpenAI API calls | LLM processing & embeddings |
+| `chroma_upsert` | Vector database ops | Similarity search & RAG |
+| `gradio_serve` | Web interfaces | Interactive demos & UIs |
 
-## 🧩 Creating Custom Steps
+## 🎯 Features
 
-```python
-from pyflowkit.engine.step import Step, StepConfig
-from pydantic import BaseModel
+- **🖥️ CLI-First**: Design and run pipelines from terminal
+- **📊 DAG Engine**: Automatic dependency resolution & parallel execution
+- **⚡ Smart Caching**: DuckDB-powered caching avoids expensive re-runs
+- **🔌 Extensible**: Plugin system for custom steps
+- **📱 Rich TUI**: Beautiful terminal visualization
+- **🛡️ Type Safe**: Full mypy support with Pydantic validation
+- **📋 Templates**: Production-ready workflow templates
 
-class MyStepConfig(StepConfig):
-    param1: str
-    param2: int = 42
+## 📚 Advanced Usage
 
-class MyStep(Step[MyStepConfig]):
-    """Custom step implementation."""
-    
-    def execute(self, inputs: dict) -> dict:
-        # Your step logic here
-        return {"output": "processed"}
+### Watch Mode
+```bash
+pyflow run --watch  # Re-run on file changes
 ```
 
-Register via entry points in `pyproject.toml`:
-
-```toml
-[project.entry-points."pyflowkit.steps"]
-my_step = "my_package.steps:MyStep"
+### Custom Steps
+```bash
+pyflow add --type custom_step  # Add your own step types
 ```
 
-## 🧪 Development
+### Cache Management  
+```bash
+pyflow clean --cache    # Clear step cache
+pyflow clean --logs     # Clear execution logs
+pyflow clean --all      # Reset everything
+```
 
-### Setup
+### Pipeline Validation
+```bash
+pyflow validate         # Check configuration
+```
+
+## 📦 Installation Options
 
 ```bash
-git clone https://github.com/pyflowkit/pyflowkit.git
+# Basic installation
+pip install pyflowkit
+
+# With visualization support
+pip install pyflowkit[viz]
+
+# With web serving support  
+pip install pyflowkit[serve]
+
+# Everything included
+pip install pyflowkit[all]
+```
+
+## 🚀 Publishing & Deployment
+
+Ready to share your workflow? PyFlowKit projects are self-contained:
+
+```bash
+# Share project folder - everything is included
+tar -czf my-pipeline.tar.gz my-pipeline/
+
+# Or version control
+git init
+git add .
+git commit -m "My awesome pipeline"
+```
+
+## �️ Development
+
+### Setup Development Environment
+
+```bash
+git clone https://github.com/yourusername/pyflowkit.git
 cd pyflowkit
 pip install -e .[dev]
 pre-commit install
 ```
 
-### Testing
+### Run Tests
 
 ```bash
-# Run tests
-pytest
-
-# With coverage
-pytest --cov=pyflowkit --cov-report=html
-
-# Type checking
-mypy pyflowkit
-
-# Linting
-ruff check pyflowkit
+pytest                          # Run tests
+pytest --cov=pyflowkit         # With coverage
+mypy pyflowkit                 # Type checking
+ruff check pyflowkit          # Linting
 ```
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) file for details.
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Run pre-commit hooks
-6. Submit a pull request
+1. Fork & clone the repository
+2. Create feature branch: `git checkout -b feature-name`
+3. Make changes & add tests
+4. Run: `pre-commit run --all-files`
+5. Submit pull request
 
-## 📞 Support
+## � License
 
-- 📖 [Documentation](https://pyflowkit.readthedocs.io)
-- 🐛 [Issue Tracker](https://github.com/pyflowkit/pyflowkit/issues)
-- 💬 [Discussions](https://github.com/pyflowkit/pyflowkit/discussions)
+MIT License - see [LICENSE](LICENSE) for details.
 
-## 🙏 Acknowledgments
+---
 
-- [Typer](https://typer.tiangolo.com/) for the CLI framework
-- [Textual](https://textual.textualize.io/) for the TUI
-- [DuckDB](https://duckdb.org/) for caching
-- [Rich](https://rich.readthedocs.io/) for beautiful terminal output
+**Ready to build AI workflows?** `pip install pyflowkit` and start chaining your pipeline steps! 🚀
